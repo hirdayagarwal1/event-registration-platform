@@ -1,0 +1,60 @@
+/* Official theme. Save as app/official.css and import AFTER globals.css */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap');
+:root{--ink:#1a1f26;--muted:#4f5965;--line:#cfd5dd;--paper:#f3f4f6;--navy:#0b3161;--navy2:#08264c;--green:#1d6b3a;--green-bg:#e7f2ea}
+
+body,button,input,select,textarea,h1,h2,h3,b,.public-form input,.public-form select,.public-form textarea,
+.page-heading h1,.public-event-content h1,.stat-value,.stats-strip b{font-family:'Noto Sans',sans-serif;letter-spacing:0}
+
+/* Square, flat surfaces */
+.panel,.stat-card,.event-card,.public-card,.stats-strip,.button,.field-input,.search-field,.filter-button,
+.status,.brand-mark,.profile-avatar,.person-avatar,.event-monogram,.public-form input,.public-form select,
+.public-form textarea,.nav-link,.workspace,.question-list,.url-preview,.tip-card{border-radius:4px}
+.public-card,.button-primary{box-shadow:none}
+
+/* Readable type (the original uses 8-11px) */
+body{font-size:15px}
+.nav-link,td,.page-heading p,.button,.field-label,.field-input,.search-field input,.filter-button,
+.public-form label,.public-form input,.public-form select,.public-form textarea,.public-description,
+.form-heading p,.panel-heading p,.section-title p,.setting-row b,.question-item b,.person-cell b{font-size:14px}
+th,.status,.event-meta span,.public-event-meta span,.toolbar-count,.table-footer,.contact-cell small,
+.privacy-note,.public-footer,.setting-row small,.question-item small,.side-panel p,.tip-card p,
+.stats-strip span,.breadcrumb,.text-link{font-size:13px}
+.field-input,.public-form input,.public-form select{min-height:44px;border-color:#8b95a1}
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+
+/* Admin */
+.sidebar{background:var(--navy);border:0;color:#fff}
+.sidebar .nav-link,.sidebar .profile-row small{color:#d5deea}
+.sidebar .nav-link.active,.sidebar .nav-link:hover{background:var(--navy2);color:#fff;box-shadow:inset 3px 0 #fff}
+.sidebar .nav-link.active svg{color:#fff}
+.sidebar .brand-mark{background:#fff;color:var(--navy)}
+.sidebar .profile-row{color:#fff;border-color:#ffffff33}
+.page-heading{border-bottom:2px solid var(--navy);padding-bottom:14px}
+.page-heading h1{font-size:24px;margin:0 0 4px}
+.eyebrow{display:none}
+th{background:#e9edf3;color:var(--ink);letter-spacing:0}
+th,td{border:1px solid var(--line)}
+.sand,.blue,.rose,.sage,.lavender,.person-avatar,.profile-avatar{background:#e9edf3;color:var(--navy)}
+.progress-track i,.mini-progress i{background:var(--navy)}
+
+/* Public registration page */
+.public-page{background:var(--paper);padding-top:0}
+.public-wrap{max-width:760px}
+.org-header{display:flex;align-items:center;gap:14px;background:var(--navy);color:#fff;padding:16px 24px;margin-bottom:20px}
+.org-header img{width:52px;height:52px;object-fit:contain;background:#fff;padding:3px}
+.org-header b{display:block;font-size:18px}
+.org-header span{font-size:13px}
+.public-event-content{padding:28px 32px}
+.public-event-content h1{font-size:24px;line-height:1.3;margin:0 0 10px;color:var(--navy)}
+.detail-table{margin:16px 0}
+.detail-table th{width:130px;text-transform:none}
+.form-heading h2{font-size:17px;border-bottom:2px solid var(--navy);padding-bottom:8px}
+.public-form em{color:#b3261e}
+.consent{display:flex!important;grid-template-columns:none;align-items:flex-start;gap:10px;font-weight:400!important}
+.public-form .consent input{width:18px;min-height:18px;margin-top:2px}
+.button-public{background:var(--navy)}
+.success-icon{background:var(--green-bg);color:var(--green)}
+@media(max-width:760px){.public-event-content{padding:20px 16px}.detail-table th{width:90px}}
+.detail-table th,.detail-table td{white-space:normal;text-align:left}
+/* Original hides all navigation on phones; restore it */
+@media(max-width:760px){.sidebar nav{display:flex;overflow-x:auto;margin-top:10px}}

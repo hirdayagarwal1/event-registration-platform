@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./official.css";
 
 export const metadata: Metadata = {
-  title: "Gather — Event Registration",
-  description: "A considered, beautifully simple event registration platform.",
+  title: "Event Registration Portal",
+  description: "Official event registration portal",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -1,4 +1,4 @@
-/* Official theme. Save as app/official.css and import AFTER globals.css */
+/* Creator-platform style theme. Save as app/official.css and import AFTER globals.css */
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap');
 :root{--ink:#1a1f26;--muted:#4f5965;--line:#cfd5dd;--paper:#f3f4f6;--navy:#0b3161;--navy2:#08264c;--green:#1d6b3a;--green-bg:#e7f2ea}
 
@@ -58,3 +58,28 @@ th,td{border:1px solid var(--line)}
 .detail-table th,.detail-table td{white-space:normal;text-align:left}
 /* Original hides all navigation on phones; restore it */
 @media(max-width:760px){.sidebar nav{display:flex;overflow-x:auto;margin-top:10px}}
+
+/* ---- Creator-platform look: change --brand to recolour everything ---- */
+:root{--brand:#e8590c;--navy:#1c1c28;--navy2:#2b2b3a;--paper:#f7f7f9;--line:#e9e9ef;--muted:#6b6b7b}
+.panel,.stat-card,.public-card,.reg-card,.about{border-radius:16px;border:1px solid var(--line);box-shadow:0 2px 12px #1c1c280a}
+.button,.field-input,.search-field,.filter-button,.public-form input,.public-form select,.public-form textarea,.nav-link{border-radius:10px}
+.button-primary,.button-public{background:var(--brand);color:#fff}
+.button-primary:hover,.button-public:hover{background:var(--brand);filter:brightness(.92)}
+.sidebar{background:#fff;border-right:1px solid var(--line);color:var(--navy)}
+.sidebar .nav-link,.sidebar .profile-row small{color:var(--muted)}
+.sidebar .nav-link.active,.sidebar .nav-link:hover{background:#fff1e8;color:var(--brand);box-shadow:none}
+.sidebar .nav-link.active svg{color:var(--brand)}
+.sidebar .profile-row{color:var(--navy);border-color:var(--line)}
+.page-heading{border:0;padding:0}
+.page-heading h1{font-size:28px}
+.stat-value{font-size:32px}
+th{background:#fafafc;color:var(--muted)}
+th,td{border:0;border-bottom:1px solid var(--line)}
+.org-header{background:#fff;color:var(--navy);border:1px solid var(--line);border-radius:16px}
+.public-wrap.landing{max-width:1040px}
+.landing-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+.about,.reg-card{background:#fff;padding:28px}
+.about h1{font-size:34px;line-height:1.2;margin:0 0 14px}
+.reg-card{position:sticky;top:16px;border-top:4px solid var(--brand)}
+.form-heading h2{border:0;padding:0}
+@media(max-width:860px){.landing-grid{grid-template-columns:1fr}.reg-card{position:static}.about,.reg-card{padding:20px}}

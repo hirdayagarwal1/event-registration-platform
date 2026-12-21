@@ -1,9 +1,17 @@
 "use client";
-import Link from "next/link"; import { useEffect,useState } from "react"; import { Plus,Search,CalendarDays,MapPin,RefreshCw } from "lucide-react"; import { supabase } from "@/lib/supabase";
-type EventRow={id:string;title:string;slug:string;event_date:string|null;start_time:string|null;venue:string|null;status:string;max_registrations:number|null;registrations?:{count:number}[]};
-export default function Events(){const [rows,setRows]=useState<EventRow[]>([]),[loading,setLoading]=useState(true),[term,setTerm]=useState(""),[error,setError]=useState("");
- async function load(){setLoading(true);setError("");const {data,error}=await supabase().from("events").select("id,title,slug,event_date,start_time,venue,status,max_registrations,registrations(count)").order("created_at",{ascending:false});if(error)setError(error.message);else setRows((data||[]) as EventRow[]);setLoading(false);}
- useEffect(()=>{load()},[]);
- const filtered=rows.filter(e=>e.title.toLowerCase().includes(term.toLowerCase()));
- return <><div className="page-heading"><div><div className="eyebrow">WORKSPACE / EVENTS</div><h1>Events</h1><p>Create and manage your registration experiences.</p></div><Link href="/admin/events/new" className="button button-primary"><Plus size={17}/> Create event</Link></div><div className="toolbar"><div className="search-field"><Search size={17}/><input value={term} onChange={e=>setTerm(e.target.value)} placeholder="Search events by name..."/></div><button className="filter-button" onClick={load}><RefreshCw size={14}/> Refresh</button><div className="toolbar-count">{rows.length} events</div></div>{error&&<p role="alert" style={{color:"#a33"}}>{error}</p>}{loading?<p>Loading events…</p>:filtered.length===0?<div className="panel"><p>No events found. Create your first event to get started.</p></div>:<div className="event-cards">{filtered.map(e=>{const count=e.registrations?.[0]?.count||0;return <article className="event-card" key={e.id}><div className="event-card-top"><div className="event-monogram large sand">{e.title.slice(0,2).toUpperCase()}</div><span className={`status ${e.status==="published"?"status-green":"status-slate"}`}>{e.status}</span></div><div className="event-card-title"><h3>{e.title}</h3></div><div className="event-meta"><span><CalendarDays size={14}/>{e.event_date||"Date not set"} {e.start_time||""}</span><span><MapPin size={14}/>{e.venue||"Venue not set"}</span></div><div className="event-card-bottom"><div><b>{count} <small>/ {e.max_registrations??"∞"}</small></b><span>Registrations</span></div><div className="mini-progress"><i style={{width:`${e.max_registrations?Math.min(100,count/e.max_registrations*100):0}%`}}/></div><Link href={`/e/${e.slug}`} target="_blank" className="text-link">Open registration page →</Link></div></article>})}</div>}</>;
+import OrgHeader from "@/components/OrgHeader";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
+export default function Login(){
+ const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [busy,setBusy]=useState(false); const [error,setError]=useState("");
+ const router=useRouter();
+ async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");
+  try { const {data,error}=await supabase().auth.signInWithPassword({email,password}); if(error) throw error;
+   const {data:profile,error:profileError}=await supabase().from("profiles").select("role").eq("id",data.user.id).single();
+   if(profileError || profile?.role!=="admin"){await supabase().auth.signOut();throw new Error("This account does not have administrator access.");}
+   router.replace("/admin"); router.refresh();
+  } catch(err){setError(err instanceof Error?err.message:"Unable to sign in.");} finally{setBusy(false);}
+ }
+ return <main className="public-page"><div className="public-wrap"><OrgHeader/><section className="public-card" style={{padding:36,maxWidth:480,margin:"50px auto"}}><h1 style={{fontSize:22,margin:"0 0 10px"}}>Administrator sign in</h1><p style={{color:"#77818c",fontSize:12}}>Sign in to manage your events and registrations.</p><form className="public-form" onSubmit={submit}><label>Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username"/></label><label>Password<input required type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password"/></label>{error&&<p role="alert" style={{color:"#a33",fontSize:12}}>{error}</p>}<button className="button button-public" disabled={busy}>{busy?"Signing in…":"Sign in"}</button></form></section></div></main>
 }

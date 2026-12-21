@@ -1,9 +1,59 @@
 "use client";
-import Link from "next/link"; import { useEffect,useState } from "react"; import { Plus,Search,CalendarDays,MapPin,RefreshCw } from "lucide-react"; import { supabase } from "@/lib/supabase";
-type EventRow={id:string;title:string;slug:string;event_date:string|null;start_time:string|null;venue:string|null;status:string;max_registrations:number|null;registrations?:{count:number}[]};
-export default function Events(){const [rows,setRows]=useState<EventRow[]>([]),[loading,setLoading]=useState(true),[term,setTerm]=useState(""),[error,setError]=useState("");
- async function load(){setLoading(true);setError("");const {data,error}=await supabase().from("events").select("id,title,slug,event_date,start_time,venue,status,max_registrations,registrations(count)").order("created_at",{ascending:false});if(error)setError(error.message);else setRows((data||[]) as EventRow[]);setLoading(false);}
- useEffect(()=>{load()},[]);
- const filtered=rows.filter(e=>e.title.toLowerCase().includes(term.toLowerCase()));
- return <><div className="page-heading"><div><div className="eyebrow">WORKSPACE / EVENTS</div><h1>Events</h1><p>Create and manage your registration experiences.</p></div><Link href="/admin/events/new" className="button button-primary"><Plus size={17}/> Create event</Link></div><div className="toolbar"><div className="search-field"><Search size={17}/><input value={term} onChange={e=>setTerm(e.target.value)} placeholder="Search events by name..."/></div><button className="filter-button" onClick={load}><RefreshCw size={14}/> Refresh</button><div className="toolbar-count">{rows.length} events</div></div>{error&&<p role="alert" style={{color:"#a33"}}>{error}</p>}{loading?<p>Loading events…</p>:filtered.length===0?<div className="panel"><p>No events found. Create your first event to get started.</p></div>:<div className="event-cards">{filtered.map(e=>{const count=e.registrations?.[0]?.count||0;return <article className="event-card" key={e.id}><div className="event-card-top"><div className="event-monogram large sand">{e.title.slice(0,2).toUpperCase()}</div><span className={`status ${e.status==="published"?"status-green":"status-slate"}`}>{e.status}</span></div><div className="event-card-title"><h3>{e.title}</h3></div><div className="event-meta"><span><CalendarDays size={14}/>{e.event_date||"Date not set"} {e.start_time||""}</span><span><MapPin size={14}/>{e.venue||"Venue not set"}</span></div><div className="event-card-bottom"><div><b>{count} <small>/ {e.max_registrations??"∞"}</small></b><span>Registrations</span></div><div className="mini-progress"><i style={{width:`${e.max_registrations?Math.min(100,count/e.max_registrations*100):0}%`}}/></div><Link href={`/e/${e.slug}`} target="_blank" className="text-link">Open registration page →</Link></div></article>})}</div>}</>;
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
+
+type Ev = { id: string; title: string; event_date: string | null; venue: string | null; status: string; max_registrations: number | null; registrations: { count: number }[] };
+type Reg = { id: string; full_name: string; created_at: string; events: { title: string } | null };
+
+export default function Dashboard() {
+  const [events, setEvents] = useState<Ev[]>([]);
+  const [recent, setRecent] = useState<Reg[]>([]);
+  const [total, setTotal] = useState(0);
+  const [today, setToday] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    (async () => {
+      const db = supabase();
+      const start = new Date();
+      start.setHours(0, 0, 0, 0);
+      const [e, r, t] = await Promise.all([
+        db.from("events").select("id,title,event_date,venue,status,max_registrations,registrations(count)").order("event_date"),
+        db.from("registrations").select("id,full_name,created_at,events(title)", { count: "exact" }).order("created_at", { ascending: false }).limit(10),
+        db.from("registrations").select("id", { count: "exact", head: true }).gte("created_at", start.toISOString()),
+      ]);
+      const failed = e.error || r.error || t.error;
+      if (failed) setError(failed.message);
+      else {
+        setEvents((e.data || []) as Ev[]);
+        setRecent((r.data || []) as unknown as Reg[]);
+        setTotal(r.count || 0);
+        setToday(t.count || 0);
+      }
+      setLoading(false);
+    })();
+  }, []);
+
+  if (loading) return <p>Loading dashboard…</p>;
+  if (error) return <p role="alert">{error}</p>;
+
+  const now = new Date().toLocaleDateString("en-CA");
+  const upcoming = events.filter(e => e.event_date && e.event_date >= now);
+  const stats: [string, number][] = [["Total events", events.length], ["Published events", events.filter(e => e.status === "published").length], ["Total registrations", total], ["Registrations today", today]];
+
+  return <>
+    <div className="page-heading"><div><h1>Dashboard</h1><p>Summary of events and registrations.</p></div></div>
+    <div className="stats-grid">{stats.map(([label, value]) => <div className="stat-card" key={label}><div className="stat-top">{label}</div><div className="stat-value">{value}</div></div>)}</div>
+    <section className="panel"><div className="panel-heading"><h2>Upcoming events</h2></div><div className="table-wrap"><table>
+      <thead><tr><th>Event</th><th>Date</th><th>Venue</th><th>Registered / Capacity</th><th>Status</th></tr></thead>
+      <tbody>{upcoming.map(e => <tr key={e.id}><td>{e.title}</td><td>{e.event_date}</td><td>{e.venue || "—"}</td><td>{e.registrations?.[0]?.count || 0} / {e.max_registrations ?? "No limit"}</td><td>{e.status}</td></tr>)}
+      {!upcoming.length && <tr><td colSpan={5}>No upcoming events.</td></tr>}</tbody>
+    </table></div></section>
+    <section className="panel" style={{ marginTop: 18 }}><div className="panel-heading"><h2>Recent registrations</h2></div><div className="table-wrap"><table>
+      <thead><tr><th>Name</th><th>Event</th><th>Date and time</th></tr></thead>
+      <tbody>{recent.map(r => <tr key={r.id}><td>{r.full_name}</td><td>{r.events?.title || "—"}</td><td>{new Date(r.created_at).toLocaleString("en-IN")}</td></tr>)}
+      {!recent.length && <tr><td colSpan={3}>No registrations yet.</td></tr>}</tbody>
+    </table></div></section>
+  </>;
 }
